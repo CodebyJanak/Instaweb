@@ -9,13 +9,10 @@ return [
         'base_url' => 'https://generativelanguage.googleapis.com/v1beta',
     ],
 
-    // Web search providers (optional, first configured one is used).
+    // Optional: Serper gives structured Google Maps listings (best for telling same-name businesses apart).
+    // Without it, the app falls back to Gemini with Google Search grounding.
     'serper' => [
         'key' => env('SERPER_API_KEY'),
-    ],
-    'google_cse' => [
-        'key' => env('GOOGLE_CSE_KEY'),
-        'cx' => env('GOOGLE_CSE_ID'),
     ],
 
 ];

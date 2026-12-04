@@ -7,11 +7,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Fact extends Model
 {
-    /** Fields where only ONE value can be true; two different values = conflict. */
-    public const SINGLE_VALUE_FIELDS = ['phone', 'email', 'address', 'hours', 'tagline', 'whatsapp'];
+    /** If two sources give different values for these, we must ask the user (never pick silently). */
+    public const CONFLICT_FIELDS = ['phone', 'whatsapp', 'email', 'address', 'hours', 'year_established'];
+
+    /** Single-value fields where a slightly different wording is not worth a question: first one wins. */
+    public const SOFT_FIELDS = ['business_name', 'category', 'tagline', 'website'];
 
     /** Fields that may hold many values (one fact per item). */
-    public const MULTI_VALUE_FIELDS = ['service', 'price', 'social', 'about', 'review', 'photo', 'faq'];
+    public const MULTI_FIELDS = ['service', 'price', 'social', 'about', 'review', 'faq'];
+
+    public const FIELDS = [
+        'business_name', 'category', 'tagline', 'website', 'phone', 'whatsapp', 'email', 'address', 'hours',
+        'year_established', 'service', 'price', 'social', 'about', 'review', 'faq',
+    ];
 
     protected $fillable = ['site_id', 'source_id', 'field', 'value', 'status', 'evidence'];
 

@@ -3,13 +3,14 @@
 namespace App\Jobs;
 
 use App\Models\Site;
+use App\Services\SitePipeline;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Str;
+use Throwable;
 
 /**
- * Entry point of the build pipeline for one site.
- * Intake (this phase) only moves the site into "extracting";
- * the extraction and generation stages are attached here in the next phases.
+ * Runs the build pipeline for one site. Dispatched on intake and again after each answered question.
  */
 class ProcessSite implements ShouldQueue
 {
@@ -23,13 +24,23 @@ class ProcessSite implements ShouldQueue
     {
     }
 
-    public function handle(): void
+    public function handle(SitePipeline $pipeline): void
     {
         $site = Site::find($this->siteId);
         if (! $site) {
             return;
         }
 
-        $site->setStatus('extracting', 'Reading your sources...');
+        try {
+            $pipeline->run($site);
+        } catch (Throwable $e) {
+            report($e);
+            $site->setStatus('failed', Str::limit($e->getMessage(), 240, ''));
+        }
+    }
+
+    public function failed(Throwable $e): void
+    {
+        Site::find($this->siteId)?->setStatus('failed', Str::limit($e->getMessage(), 240, ''));
     }
 }

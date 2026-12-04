@@ -54,7 +54,11 @@ class SiteController extends Controller
         $this->own($request, $site);
         $site->load('sources');
 
-        return view('sites.show', ['site' => $site]);
+        return view('sites.show', [
+            'site' => $site,
+            'questions' => $site->openQuestions()->orderBy('id')->get(),
+            'facts' => $site->facts()->where('status', '!=', 'rejected')->with('source')->orderBy('id')->get()->groupBy('field'),
+        ]);
     }
 
     public function status(Request $request, Site $site): JsonResponse
