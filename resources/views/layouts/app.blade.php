@@ -17,7 +17,8 @@
                 InstaWeb
             </a>
             <nav class="flex items-center gap-2">
-                @yield('nav')
+                <a href="{{ route('sites.index') }}" class="btn btn-ghost">My sites</a>
+                <a href="{{ route('sites.create') }}" class="btn btn-primary">New site</a>
             </nav>
         </div>
     </header>
