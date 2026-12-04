@@ -11,11 +11,18 @@ A business owner shares what they have (name + city, social links, Google Busine
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Foundation: Laravel, MySQL schema, models, UI shell | ✅ |
-| 2 | Intake: form, uploads, business disambiguation | ⏳ |
-| 3 | Extraction: files, links, web search, facts with sources, conflicts | ⏳ |
-| 4 | AI generation (structured JSON, facts-only) | ⏳ |
+| 2 | Intake: form, uploads, link classification, live status page | ✅ |
+| 3 | Extraction: files, links, web search, facts with sources, conflicts, questions | ✅ |
+| 4 | AI generation: facts-only copy, guard against invented claims | ✅ |
 | 5 | Editor, regenerate section, publish | ⏳ |
 | 6 | Polish, DECISIONS.md, demo | ⏳ |
+
+## How it avoids inventing facts
+
+1. **Facts with evidence.** The AI extracts facts from each source and must quote the exact text it used. For web/pasted/CSV text, the quote (and any phone/email) is checked against the source; unverifiable facts are dropped.
+2. **Ask, don't guess.** Two phone numbers, two addresses, several businesses with the same name, a social site that blocks reading, or a missing essential all become a question for the user.
+3. **Code builds the exact parts.** Contact details, prices, reviews, photos and service names are copied from facts by code. The AI only writes prose (hero, about, service descriptions, FAQ) and cites the fact ids it used.
+4. **Output guard.** Any number, email or URL in generated prose that is not in the facts triggers one rewrite, then the offending sentence is removed.
 
 ## Setup
 
@@ -41,6 +48,8 @@ php artisan queue:work     # background jobs (extraction + generation)
 npm run dev                # optional, Vite dev server
 ```
 
+Tests (pure unit tests, no database needed): `composer test`
+
 ## Environment
 
 All secrets live in `.env` (never committed). See `.env.example`.
@@ -48,9 +57,9 @@ All secrets live in `.env` (never committed). See `.env.example`.
 | Key | Purpose |
 |---|---|
 | `GEMINI_API_KEY` | Free key from Google AI Studio |
-| `GEMINI_MODEL` | Defaults to `gemini-2.5-flash` |
-| `SERPER_API_KEY` or `GOOGLE_CSE_KEY` + `GOOGLE_CSE_ID` | Optional web search |
+| `GEMINI_MODEL` | Defaults to `gemini-2.5-flash`; change it if that model name is retired |
+| `SERPER_API_KEY` | Optional. Real Google Maps listings for telling same-name businesses apart. Without it, Gemini with Google Search grounding is used |
 
 ## Data model
 
-`sites` (one per business build) → `sources` (links, files, web pages with status) → `facts` (each claim with its source and status) → `sections` (generated website blocks as JSON) · `questions` (what we need to ask the user).
+`sites` (one per business build) → `sources` (links, files, web pages with status) → `facts` (each claim with its source, evidence and status) → `sections` (generated website blocks as JSON) · `questions` (what we need to ask the user).
