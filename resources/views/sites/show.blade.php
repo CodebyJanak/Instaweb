@@ -12,6 +12,7 @@
         'year_established' => 'Established', 'service' => 'Services', 'price' => 'Prices', 'social' => 'Social',
         'about' => 'About', 'review' => 'Reviews', 'faq' => 'FAQ',
     ];
+    $isReady = in_array($site->status, ['ready', 'published'], true);
 @endphp
 
 <div
@@ -41,10 +42,21 @@
             <h1 class="text-2xl font-bold tracking-tight">{{ $site->business_name }}</h1>
             <p class="text-sm text-slate-500">{{ $site->city ?: 'City not given' }}</p>
         </div>
-        <form method="POST" action="{{ route('sites.destroy', $site) }}" onsubmit="return confirm('Delete this site and its files?')">
-            @csrf @method('DELETE')
-            <button class="btn btn-ghost text-rose-600">Delete</button>
-        </form>
+        <div class="flex flex-wrap items-center gap-2">
+            @if ($isReady)
+                <a href="{{ route('sites.edit', $site) }}" class="btn btn-primary">Open editor</a>
+                @if ($site->isPublished())
+                    <a href="{{ route('public.site', $site->slug) }}" target="_blank" class="btn btn-ghost">View live site</a>
+                @endif
+            @endif
+            @if ($site->status === 'failed')
+                <form method="POST" action="{{ route('sites.retry', $site) }}">@csrf<button class="btn btn-primary">Try again</button></form>
+            @endif
+            <form method="POST" action="{{ route('sites.destroy', $site) }}" onsubmit="return confirm('Delete this site and its files?')">
+                @csrf @method('DELETE')
+                <button class="btn btn-ghost text-rose-600">Delete</button>
+            </form>
+        </div>
     </div>
 
     <div class="card mt-6">
