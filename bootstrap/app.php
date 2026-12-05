@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind Render's HTTPS proxy: trust it so links, cookies and redirects use https.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [EnsureOwnerToken::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

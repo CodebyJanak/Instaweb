@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: instaweb
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: InstaWeb
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false # echo "base64:$(openssl rand -base64 32)"  (keep it stable, sessions depend on it)
+      - key: APP_URL
+        sync: false # https://<your-service>.onrender.com
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+
+      # External MySQL (Render has no managed MySQL). See docs/DEPLOY.md
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+
+      # Sessions in MySQL: the free plan's disk is wiped on every restart
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_LIFETIME
+        value: "720"
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: local
+
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: SERPER_API_KEY
+        sync: false
+      - key: INSTAWEB_MAX_UPLOAD_KB
+        value: "10240"
+      - key: INSTAWEB_FETCH_TIMEOUT
+        value: "12"
